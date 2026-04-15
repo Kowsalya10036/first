@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SHG Member Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #1a7a4a;
+      --green-light: #e6f4ed;
+      --green-mid: #2ea06a;
+      --accent: #f5a623;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1a2e22;
+      --muted: #5a7a65;
+      --border: #d0e4d8;
+      --success-bg: #e6f4ed;
+      --success-text: #1a7a4a;
+      --info-bg: #e8f0fe;
+      --info-text: #1a56db;
+      --danger-bg: #fdecea;
+      --danger-text: #b91c1c;
+      --radius: 14px;
+      --shadow: 0 2px 16px rgba(26,122,74,0.07);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 220px;
+      background: var(--green);
+      color: white;
+      padding: 2rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+    }
+
+    .sidebar-logo {
+      font-family: 'Sora', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-logo .dot {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.75);
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover { background: rgba(255,255,255,0.12); color: white; }
+    .nav-item.active { background: rgba(255,255,255,0.18); color: white; }
+    .nav-item .icon { font-size: 18px; width: 22px; text-align: center; }
+
+    /* MAIN */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      padding: 2rem 2.5rem;
+      max-width: 900px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    .page-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* FORM */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="file"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 13px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f9fbfa;
+      color: var(--text);
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--green-mid);
+      box-shadow: 0 0 0 3px rgba(46,160,106,0.12);
+      background: white;
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: white;
+    }
+
+    .btn-primary:hover { background: var(--green-mid); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--green);
+      border: 1.5px solid var(--green);
+    }
+
+    .btn-outline:hover { background: var(--green-light); }
+
+    /* ALERTS */
+    .alert {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .alert.success { background: var(--success-bg); color: var(--success-text); display: flex; align-items: center; gap: 6px; }
+    .alert.info    { background: var(--info-bg);    color: var(--info-text);    display: flex; align-items: center; gap: 6px; }
+    .alert.danger  { background: var(--danger-bg);  color: var(--danger-text);  display: flex; align-items: center; gap: 6px; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* STAT CARDS */
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 600; color: var(--text); }
+    .stat-sub   { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* SCORE RING */
+    .score-section { display: flex; align-items: center; gap: 2rem; }
+
+    .score-ring {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: conic-gradient(var(--green-mid) 0% 65%, var(--border) 65% 100%);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .score-ring::after {
+      content: '';
+      width: 80px; height: 80px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+    }
+
+    .score-number {
+      font-family: 'Sora', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--green);
+      position: relative;
+      z-index: 1;
+    }
+
+    .score-info { flex: 1; }
+    .score-info h3 { font-family: 'Sora', sans-serif; font-size: 17px; margin-bottom: 6px; }
+    .score-info p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .badge-good { background: var(--success-bg); color: var(--success-text); }
+    .badge-warning { background: #fff7e6; color: #b45309; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    /* TABLE */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 12px; border-bottom: 1px solid #f0f5f2; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f9fbfa; }
+
+    /* ATTENDANCE PHOTO PREVIEW */
+    #photo-preview {
+      display: none;
+      margin-top: 10px;
+      width: 100px; height: 100px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--green-mid);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 1.25rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="dot">&#127807;</div>
+      SHG App
+    </div>
+    <button class="nav-item active" onclick="showPage('dashboard', this)"><span class="icon">&#128202;</span> Dashboard</button>
+    <button class="nav-item" onclick="showPage('profile', this)"><span class="icon">&#128100;</span> Profile</button>
+    <button class="nav-item" onclick="showPage('savings', this)"><span class="icon">&#128176;</span> Savings</button>
+    <button class="nav-item" onclick="showPage('loan', this)"><span class="icon">&#128203;</span> Loan</button>
+    <button class="nav-item" onclick="showPage('credit', this)"><span class="icon">&#11088;</span> Credit Score</button>
+    <button class="nav-item" onclick="showPage('attendance', this)"><span class="icon">&#9989;</span> Attendance</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- DASHBOARD HOME -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">SHG Member Dashboard</div>
+      <div class="page-sub">Welcome back! Here's your financial summary.</div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Savings</div>
+          <div class="stat-value" id="total-savings">&#8377;0</div>
+          <div class="stat-sub">Lifetime contributions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Loan</div>
+          <div class="stat-value" id="active-loan">&#8377;0</div>
+          <div class="stat-sub">Outstanding balance</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Credit Score</div>
+          <div class="stat-value" style="color:var(--green)">650</div>
+          <div class="stat-sub">Good standing</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">&#128196; Recent Transactions</div>
+        <table id="txn-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="txn-body">
+            <tr><td colspan="4" style="color:var(--muted);text-align:center;padding:1.5rem;">No transactions yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="page-profile">
+      <div class="page-title">My Profile</div>
+      <div class="page-sub">Manage your personal information.</div>
+
+      <div class="card">
+        <div class="card-title">&#128100; Personal Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="p-name" placeholder="Enter your name">
+          </div>
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" id="p-dob">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="p-phone" placeholder="Enter phone number">
+          </div>
+          <div class="form-group">
+            <label>Preferred Language</label>
+            <input type="text" id="p-lang" placeholder="e.g. Tamil, Hindi">
+          </div>
+          <div class="form-group full">
+            <label>Address</label>
+            <textarea id="p-address" placeholder="Enter your full address"></textarea>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()">&#10003; Save Profile</button>
+        <div class="alert" id="profile-alert"></div>
+      </div>
+    </div>
+
+    <!-- SAVINGS -->
+    <div class="page" id="page-savings">
+      <div class="page-title">Savings</div>
+      <div class="page-sub">Track and add your savings contributions.</div>
+
+      <div class="card">
+        <div class="card-title">&#128176; Add Savings</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Amount (&#8377;)</label>
+            <input type="number" id="s-amount" placeholder="Enter amount" min="1">
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="s-date">
+          </div>
+          <div class="form-group full">
+            <label>Note (optional)</label>
+            <input type="text" id="s-note" placeholder="e.g. Monthly contribution">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addSavings()">&#43; Add Savings</button>
+        <div class="alert" id="savings-alert"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">&#128196; Savings History</div>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Note</th><th>Amount</th></tr>
+          </thead>
+          <tbody id="savings-history">
+            <tr><td colspan="3" style="color:var(--muted);text-align:center;padding:1.5rem;">No savings added yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LOAN -->
+    <div class="page" id="page-loan">
+      <div class="page-title">Loan</div>
+      <div class="page-sub">Apply for a loan or view your loan status.</div>
+
+      <div class="card">
+        <div class="card-title">&#128203; Apply for Loan</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Loan Amount (&#8377;)</label>
+            <input type="number" id="l-amount" placeholder="Enter loan amount" min="1">
+          </div>
+          <div class="form-group">
+            <label>Repayment Period</label>
+            <select id="l-period">
+              <option value="">Select period</option>
+              <option>3 months</option>
+              <option>6 months</option>
+              <option>12 months</option>
+              <option>24 months</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Purpose</label>
+            <textarea id="l-purpose" placeholder="Describe the purpose of the loan"></textarea>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="applyLoan()">&#128203; Apply for Loan</button>
+        <div class="alert" id="loan-alert"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">&#128196; Loan History</div>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Amount</th><th>Period</th><th>Status</th></tr>
+          </thead>
+          <tbody id="loan-history">
+            <tr><td colspan="4" style="color:var(--muted);text-align:center;padding:1.5rem;">No loans yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CREDIT SCORE -->
+    <div class="page" id="page-credit">
+      <div class="page-title">Credit Score</div>
+      <div class="page-sub">Your financial health at a glance.</div>
+
+      <div class="card">
+        <div class="score-section">
+          <div class="score-ring">
+            <div class="score-number">650</div>
+          </div>
+          <div class="score-info">
+            <h3>Good Standing</h3>
+            <p>Your credit score of <strong>650</strong> reflects consistent savings and timely loan repayments.</p>
+            <span class="badge badge-good">&#9989; Good</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">&#128200; How to Improve Your Score</div>
+        <table>
+          <thead><tr><th>Factor</th><th>Impact</th><th>Your Status</th></tr></thead>
+          <tbody>
+            <tr><td>Regular Savings</td><td><span class="badge badge-good">High</span></td><td>On Track</td></tr>
+            <tr><td>Loan Repayment</td><td><span class="badge badge-good">High</span></td><td>Good</td></tr>
+            <tr><td>Meeting Attendance</td><td><span class="badge badge-warning">Medium</span></td><td>Needs Improvement</td></tr>
+            <tr><td>Profile Completeness</td><td><span class="badge badge-warning">Medium</span></td><td>Incomplete</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="page" id="page-attendance">
+      <div class="page-title">Attendance</div>
+      <div class="page-sub">Mark your meeting attendance with a photo.</div>
+
+      <div class="card">
+        <div class="card-title">&#9989; Mark Today's Attendance</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="a-date">
+          </div>
+          <div class="form-group">
+            <label>Meeting Type</label>
+            <select id="a-type">
+              <option>Monthly Meeting</option>
+              <option>Special Session</option>
+              <option>Training</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Upload Photo</label>
+            <input type="file" id="a-photo" accept="image/*" onchange="previewPhoto(this)">
+            <img id="photo-preview" alt="Photo preview">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="markAttendance()">&#9989; Mark Attendance</button>
+        <div class="alert" id="attendance-alert"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">&#128197; Attendance History</div>
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody id="attendance-history">
+            <tr><td colspan="3" style="color:var(--muted);text-align:center;padding:1.5rem;">No attendance records yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // State
+  let totalSavings = 0;
+  let activeLoan = 0;
+  let savingsRecords = [];
+  let loanRecords = [];
+  let attendanceRecords = [];
+  let txnRecords = [];
+
+  // Set today's date on date inputs
+  window.onload = function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('s-date').value = today;
+    document.getElementById('a-date').value = today;
+  };
+
+  // Navigation
+  function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Alert helper
+  function showAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    el.className = 'alert ' + type;
+    el.innerHTML = (type === 'success' ? '&#10003; ' : type === 'danger' ? '&#9888; ' : 'ℹ ') + msg;
+    el.style.display = 'flex';
+    setTimeout(() => { el.style.display = 'none'; }, 3500);
+  }
+
+  // Format date
+  function fmtDate(d) {
+    if (!d) return new Date().toLocaleDateString('en-IN');
+    return new Date(d).toLocaleDateString('en-IN');
+  }
+
+  // PROFILE
+  function saveProfile() {
+    const name = document.getElementById('p-name').value.trim();
+    const phone = document.getElementById('p-phone').value.trim();
+    if (!name) { showAlert('profile-alert', 'Please enter your name.', 'danger'); return; }
+    if (!phone) { showAlert('profile-alert', 'Please enter your phone number.', 'danger'); return; }
+    showAlert('profile-alert', 'Profile saved successfully!', 'success');
+  }
+
+  // SAVINGS
+  function addSavings() {
+    const amt = parseFloat(document.getElementById('s-amount').value);
+    const date = document.getElementById('s-date').value;
+    const note = document.getElementById('s-note').value.trim() || 'Savings deposit';
+    if (!amt || amt <= 0) { showAlert('savings-alert', 'Please enter a valid amount.', 'danger'); return; }
+
+    totalSavings += amt;
+    savingsRecords.push({ date, note, amt });
+    txnRecords.push({ date, type: 'Savings', amt, status: 'Completed' });
+
+    document.getElementById('total-savings').textContent = '₹' + totalSavings.toLocaleString('en-IN');
+    document.getElementById('s-amount').value = '';
+    document.getElementById('s-note').value = '';
+
+    renderSavingsHistory();
+    renderTxnTable();
+    showAlert('savings-alert', `₹${amt.toLocaleString('en-IN')} saved successfully!`, 'success');
+  }
+
+  function renderSavingsHistory() {
+    const tbody = document.getElementById('savings-history');
+    if (savingsRecords.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:1.5rem;">No savings added yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = savingsRecords.slice().reverse().map(r =>
+      `<tr><td>${fmtDate(r.date)}</td><td>${r.note}</td><td style="font-weight:500;color:var(--green)">₹${r.amt.toLocaleString('en-IN')}</td></tr>`
+    ).join('');
+  }
+
+  // LOAN
+  function applyLoan() {
+    const amt = parseFloat(document.getElementById('l-amount').value);
+    const period = document.getElementById('l-period').value;
+    const purpose = document.getElementById('l-purpose').value.trim();
+    if (!amt || amt <= 0) { showAlert('loan-alert', 'Please enter a valid loan amount.', 'danger'); return; }
+    if (!period) { showAlert('loan-alert', 'Please select a repayment period.', 'danger'); return; }
+    if (!purpose) { showAlert('loan-alert', 'Please describe the purpose of the loan.', 'danger'); return; }
+
+    activeLoan += amt;
+    const date = new Date().toISOString().split('T')[0];
+    loanRecords.push({ date, amt, period, status: 'Pending Approval' });
+    txnRecords.push({ date, type: 'Loan', amt, status: 'Pending' });
+
+    document.getElementById('active-loan').textContent = '₹' + activeLoan.toLocaleString('en-IN');
+    document.getElementById('l-amount').value = '';
+    document.getElementById('l-purpose').value = '';
+    document.getElementById('l-period').value = '';
+
+    renderLoanHistory();
+    renderTxnTable();
+    showAlert('loan-alert', `Loan of ₹${amt.toLocaleString('en-IN')} applied! Pending approval.`, 'success');
+  }
+
+  function renderLoanHistory() {
+    const tbody = document.getElementById('loan-history');
+    if (loanRecords.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:1.5rem;">No loans yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = loanRecords.slice().reverse().map(r =>
+      `<tr><td>${fmtDate(r.date)}</td><td style="font-weight:500">₹${r.amt.toLocaleString('en-IN')}</td><td>${r.period}</td><td><span class="badge badge-warning">${r.status}</span></td></tr>`
+    ).join('');
+  }
+
+  // ATTENDANCE
+  function previewPhoto(input) {
+    const preview = document.getElementById('photo-preview');
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  function markAttendance() {
+    const date = document.getElementById('a-date').value;
+    const type = document.getElementById('a-type').value;
+    if (!date) { showAlert('attendance-alert', 'Please select a date.', 'danger'); return; }
+
+    attendanceRecords.push({ date, type, status: 'Present' });
+    renderAttendanceHistory();
+    showAlert('attendance-alert', 'Attendance marked successfully!', 'success');
+
+    document.getElementById('photo-preview').style.display = 'none';
+    document.getElementById('a-photo').value = '';
+  }
+
+  function renderAttendanceHistory() {
+    const tbody = document.getElementById('attendance-history');
+    if (attendanceRecords.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:1.5rem;">No attendance records yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = attendanceRecords.slice().reverse().map(r =>
+      `<tr><td>${fmtDate(r.date)}</td><td>${r.type}</td><td><span class="badge badge-good">${r.status}</span></td></tr>`
+    ).join('');
+  }
+
+  // TRANSACTIONS
+  function renderTxnTable() {
+    const tbody = document.getElementById('txn-body');
+    if (txnRecords.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:1.5rem;">No transactions yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = txnRecords.slice().reverse().map(r =>
+      `<tr>
+        <td>${fmtDate(r.date)}</td>
+        <td>${r.type}</td>
+        <td style="font-weight:500;color:var(--green)">₹${r.amt.toLocaleString('en-IN')}</td>
+        <td><span class="badge ${r.status === 'Completed' ? 'badge-good' : 'badge-warning'}">${r.status}</span></td>
+      </tr>`
+    ).join('');
+  }
+</script>
+</body>
+</html>
